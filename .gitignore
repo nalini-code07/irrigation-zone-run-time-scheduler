@@ -20,3 +20,4 @@ vendor/
 __pycache__/
 *.log
 # <<< project guide (managed) <<<
+target/*.duckdb
