@@ -1,3 +1,4 @@
+-- Final irrigation zone runtime schedule generated using dbt and DuckDB.
 -- One output line per zone, in the order the steward wrote them,
 -- followed by a signle total line.
 -- rowid is DuckDB's built-in row position: dbt seed inserts the CSV rows
