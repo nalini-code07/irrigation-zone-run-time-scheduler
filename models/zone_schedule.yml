@@ -1,0 +1,121 @@
+models:
+  - name: zone_schedule
+    columns:
+      - name: line_no
+        data_tests:
+          - unique
+          - not_null
+      - name: line
+        data_tests:
+          - not_null 
+
+# Each fixture gives rowid by hand: it stands for the row's position in the CSV.
+unit_tests:
+  - name: task_examples
+    model: zone_schedule
+    given:
+      - input: ref('zone_plan')
+        format: sql
+        rows: | 
+          select 0 as rowid, 'Z1' as zone_id, 'Herb Spiral' as zone_name, '40' as area_sqm, 22.0 as last_soil_moisture, 12 as crate_yield_last_week 
+          union all select 1, 'Z2', 'Squash Patch',
+          '120', 60.0, null
+    expect:
+      format: csv
+      rows: | 
+        line_no,line
+        1,Z1|dry|25 min|40 sqm
+        2,Z2|wet|7 min|120 sqm (new zone)
+        3,Total: 32minutes
+
+  - name: tier_boundries
+    model: zone_schedule
+    given:
+      - input: ref('zone_plan')
+        format: sql
+        rows: | 
+          select 0 as rowid, 'A' as zone_id, 'Just dry' as zone_name, '10' as area_sqm, 29.9 as last_soil_moisture, 1 as crate_yield_last_week
+          union all select 1, 'B', 'Low ok', '10',
+          30.0, 1
+          union all select 2, 'C', 'High ok', '10',
+          55.0, 1
+          union all select 3, 'D', 'Just wet', '10',
+          55.1, 1
+    expect:
+      format: csv
+      rows: | 
+        line_no,line
+        1,A|dry|25 min|10 sqm
+        2,B|ok|15 min|10 sqm
+        3,C|ok|15 min|10 sqm
+        4,D|wet|5 min|10 sqm
+        5,Total: 60minutes
+
+  - name: area_bonus_missing_area_and_cap
+    model: zone_schedule
+    given:
+     -  input: ref('zone_plan')
+        format: sql
+        rows: | 
+          select 0 as rowid, 'N' as zone_id, 'No area' as zone_name, cast(null as varchar) as area_sqm, 40.0 as last_soil_moisture, 3 as crate_yield_last_week
+          union all select 1, 'O', 'Zero area', '0',
+          40.0, 3
+          union all select 2, 'P', 'Just under',
+          '49', 40.0, 3
+          union all select 3, 'Q', 'One step', '50',
+          40.0, 3
+          union all select 4, 'R', 'Almost two',
+          '99', 40.0, 3
+          union all select 5, 'S', 'Exactly cap',
+          '750', 10.0, 3
+          union all select 6, 'T', 'Over cap',
+          '2000', 10.0, 3
+          union all select 7, 'U', 'Part block',
+          '149.6', 40.0, 3
+    expect:
+      format: csv
+      rows: | 
+        line_no,line
+        1,N|ok|15 min|0 sqm
+        2,O|ok|15 min|0 sqm
+        3,P|ok|15 min|49 sqm
+        4,Q|ok|16 min|50 sqm
+        5,R|ok|16 min|99 sqm
+        6,S|dry|40 min|750 sqm
+        7,T|dry|40 min|2000 sqm
+        8,U|ok|17 min|149.6 sqm
+        9,Total: 174minutes
+
+  - name: keeps_the_order_given
+    model: zone_schedule
+    given:
+      - input: ref('zone_plan')
+        format: sql
+        rows: | 
+          select 12 as rowid, 'Z1' as zone_id, 'Second in file' as zone_name, '100' as area_sqm, 70.0 as last_soil_moisture, null as crate_yield_last_week
+          union all select 7, 'Z9', 'First in file', '100', 70.0, null
+    expect:
+      format: csv
+      rows: | 
+        line_no,line
+        1,Z9|wet|7 min|100 sqm (new zone)
+        2,Z1|wet|7 min|100 sqm (new zone)
+        3,Total: 14minutes
+
+  - name: ignores_blank_lines
+    model: zone_schedule
+    given:
+      - input: ref('zone_plan')
+        format: sql
+        rows: | 
+          select 0 as rowid, 'Z1' as zone_id, 'Herb Spiral' as zone_name, '40' as area_sqm, 22.0 as last_soil_moisture, 12 as crate_yield_last_week
+          union all select 1, null, null, null, null, null
+          union all select 2, 'Z3', 'Bean Rows', '260', 30.0, 8
+    expect: 
+      format: csv
+      rows: | 
+        line_no,line
+        1,Z1|dry|25 min|40 sqm
+        2,Z3|ok|20 min|260 sqm
+        3,Total: 45minutes
+

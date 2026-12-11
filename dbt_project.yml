@@ -1,0 +1,16 @@
+name: irrigation
+version: "1.0.0"
+profile: irrigation
+
+flags:
+  send_anonymous_usage_stats: false
+
+seeds:
+  irrigation:
+    zone_plane:
+      +column_types:
+        zone_id: varchar
+        zone_name: varchar
+        area_sqm: varchar
+        last_soil_moisture: double
+        crate_yield_last_week: integer

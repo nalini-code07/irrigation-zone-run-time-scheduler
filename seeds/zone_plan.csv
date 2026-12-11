@@ -1,0 +1,7 @@
+zone_id,zone_name,area_sqm,last_soil_moisture,crate_yield_last_week
+Z1,Herb Spiral,40,22,12
+Z2,Squash Patch,120,60,
+
+Z3,Bean Rows,260,30,8
+Z4,Orchard Strip,,55,5
+Z5,Potato Terrace,900,12,20

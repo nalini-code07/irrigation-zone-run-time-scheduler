@@ -1,0 +1,11 @@
+
+    
+    
+    truncate table "irrigation"."main"."zone_plan";
+    -- dbt seed --
+    
+          COPY "irrigation"."main"."zone_plan" FROM 'C:\Users\ADMIN\AutonomousLearning\_projects\Trainee-DBT-Engineer-Path-ojrov9\dbt-for-data-transformation-unit-fdb5afcf6d6e\seeds\zone_plan.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
+        
+
+;
+  

@@ -1,0 +1,7 @@
+irrigation:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: irrigation.duckdb
+      threads: 1
